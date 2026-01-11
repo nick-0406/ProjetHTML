@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord - Gestion des livres</title>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div>
+            <div>📚 BibliAdmin</div>
+            <div>
+                <span>👤 Administrateur</span>
+                <button id="logoutBtn">🚪 Déconnexion</button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Container principal -->
+    <div>
+        <!-- Navigation latérale -->
+        <nav>
+            <ul>
+                <li>
+                    <a href="dashboard.html">📊 Tableau de bord</a>
+                </li>
+                <li>
+                    <a href="ajouter.html">➕ Ajouter un livre</a>
+                </li>
+                <li>
+                    <a href="supprimer.html">🗑️ Supprimer un livre</a>
+                </li>
+                <li>
+                    <a href="#">👥 Gestion utilisateurs</a>
+                </li>
+                <li>
+                    <a href="#">⚙️ Paramètres</a>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main>
+            <div>
+                <h1>📊 Tableau de bord</h1>
+                <div id="currentDate"></div>
+            </div>
+            
+            <!-- Statistiques -->
+            <div>
+                <div>
+                    <div>📚</div>
+                    <div>
+                        <h3 id="totalBooks">42</h3>
+                        <p>Livres au total</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <div>✅</div>
+                    <div>
+                        <h3 id="availableBooks">28</h3>
+                        <p>Livres disponibles</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <div>⏱️</div>
+                    <div>
+                        <h3 id="borrowedBooks">12</h3>
+                        <p>Livres empruntés</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <div>⚠️</div>
+                    <div>
+                        <h3 id="lateBooks">2</h3>
+                        <p>Retours en retard</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tableau des livres -->
+            <div>
+                <div>
+                    <h2>📋 Liste des livres</h2>
+                    <div>
+                        <input type="text" id="searchInput" placeholder="Rechercher un livre...">
+                    </div>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Couverture</th>
+                            <th>Titre</th>
+                            <th>Auteur</th>
+                            <th>Statut</th>
+                            <th>Jours restants</th>
+                            <th>Emprunté par</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="booksTableBody">
+                        <!-- Les livres seront ajoutés dynamiquement par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Vérification de la connexion
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'index.html';
+        }
+        
+        // Déconnexion
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('adminLoggedIn');
+            window.location.href = 'index.html';
+        });
+        
+        // Date actuelle
+        const now = new Date();
+        document.getElementById('currentDate').textContent = now.toLocaleDateString('fr-FR');
+        
+        // Données des livres (simulées)
+        const books = [
+            {
+                id: 1,
+                title: "Le Petit Prince",
+                author: "Antoine de Saint-Exupéry",
+                cover: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                status: "disponible",
+                daysLeft: null,
+                borrowedBy: null
+            },
+            {
+                id: 2,
+                title: "1984",
+                author: "George Orwell",
+                cover: "https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                status: "emprunté",
+                daysLeft: 5,
+                borrowedBy: "Marie Dubois"
+            },
+            {
+                id: 3,
+                title: "L'Étranger",
+                author: "Albert Camus",
+                cover: "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                status: "retard",
+                daysLeft: -3,
+                borrowedBy: "Jean Martin"
+            },
+            {
+                id: 4,
+                title: "Harry Potter à l'école des sorciers",
+                author: "J.K. Rowling",
+                cover: "https://images.unsplash.com/photo-1600189261867-30e5ffe7b8da?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                status: "emprunté",
+                daysLeft: 12,
+                borrowedBy: "Sophie Bernard"
+            },
+            {
+                id: 5,
+                title: "Le Seigneur des Anneaux",
+                author: "J.R.R. Tolkien",
+                cover: "https://images.unsplash.com/photo-1531901599638-a88c5bc9f03d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                status: "disponible",
+                daysLeft: null,
+                borrowedBy: null
+            }
+        ];
+        
+        // Fonction pour afficher les livres dans le tableau
+        function displayBooks(booksToDisplay) {
+            const tableBody = document.getElementById('booksTableBody');
+            tableBody.innerHTML = '';
+            
+            let availableCount = 0;
+            let borrowedCount = 0;
+            let lateCount = 0;
+            
+            booksToDisplay.forEach(book => {
+                // Compter les statuts pour les statistiques
+                if (book.status === 'disponible') availableCount++;
+                if (book.status === 'emprunté') borrowedCount++;
+                if (book.status === 'retard') lateCount++;
+                
+                const row = document.createElement('tr');
+                
+                // Déterminer le texte du statut
+                let statusText = '';
+                if (book.status === 'disponible') {
+                    statusText = 'Disponible';
+                } else if (book.status === 'emprunté') {
+                    statusText = 'Emprunté';
+                } else {
+                    statusText = 'En retard';
+                }
+                
+                // Déterminer l'affichage des jours restants
+                let daysDisplay = '';
+                if (book.status === 'disponible') {
+                    daysDisplay = '-';
+                } else {
+                    if (book.daysLeft < 0) {
+                        daysDisplay = `${Math.abs(book.daysLeft)} jour(s) de retard`;
+                    } else {
+                        daysDisplay = `${book.daysLeft} jour(s)`;
+                    }
+                }
+                
+                // Déterminer l'affichage de l'utilisateur
+                let userDisplay = '-';
+                if (book.borrowedBy) {
+                    userDisplay = book.borrowedBy;
+                }
+                
+                row.innerHTML = `
+                    <td><img src="${book.cover}" alt="${book.title}" width="60"></td>
+                    <td><strong>${book.title}</strong></td>
+                    <td>${book.author}</td>
+                    <td>${statusText}</td>
+                    <td>${daysDisplay}</td>
+                    <td>${userDisplay}</td>
+                    <td>
+                        <button onclick="editBook(${book.id})">Modifier</button>
+                        <button onclick="deleteBook(${book.id})">Supprimer</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Mettre à jour les statistiques
+            document.getElementById('totalBooks').textContent = booksToDisplay.length;
+            document.getElementById('availableBooks').textContent = availableCount;
+            document.getElementById('borrowedBooks').textContent = borrowedCount;
+            document.getElementById('lateBooks').textContent = lateCount;
+        }
+        
+        // Initialiser l'affichage des livres
+        displayBooks(books);
+        
+        // Fonction de recherche
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredBooks = books.filter(book => 
+                book.title.toLowerCase().includes(searchTerm) || 
+                book.author.toLowerCase().includes(searchTerm)
+            );
+            displayBooks(filteredBooks);
+        });
+        
+        // Fonctions pour les boutons d'action (simulées)
+        function editBook(id) {
+            alert(`Modification du livre avec ID: ${id}`);
+        }
+        
+        function deleteBook(id) {
+            if (confirm("Êtes-vous sûr de vouloir supprimer ce livre ?")) {
+                alert(`Livre avec ID: ${id} supprimé (simulation)`);
+            }
+        }
+    </script>
+</body>
+</html>

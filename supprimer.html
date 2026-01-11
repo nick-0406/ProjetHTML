@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supprimer un livre - BibliAdmin</title>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div>
+            <div>📚 BibliAdmin</div>
+            <div>
+                <span>👤 Administrateur</span>
+                <button id="logoutBtn">🚪 Déconnexion</button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Container principal -->
+    <div>
+        <!-- Navigation latérale -->
+        <nav>
+            <ul>
+                <li>
+                    <a href="dashboard.html">📊 Tableau de bord</a>
+                </li>
+                <li>
+                    <a href="ajouter.html">➕ Ajouter un livre</a>
+                </li>
+                <li>
+                    <a href="supprimer.html">🗑️ Supprimer un livre</a>
+                </li>
+                <li>
+                    <a href="#">👥 Gestion utilisateurs</a>
+                </li>
+                <li>
+                    <a href="#">⚙️ Paramètres</a>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main>
+            <div>
+                <h1>🗑️ Supprimer un livre</h1>
+                <a href="dashboard.html">⬅️ Retour au tableau de bord</a>
+            </div>
+            
+            <!-- Contenu de suppression -->
+            <div>
+                <div>
+                    <div>⚠️</div>
+                    <div>
+                        <h2>Attention !</h2>
+                        <p>La suppression d'un livre est une action irréversible. Une fois supprimé, le livre ne pourra pas être récupéré.</p>
+                        <p>Veuillez vérifier soigneusement le livre à supprimer avant de confirmer.</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <div>
+                        <input type="text" id="searchDeleteInput" placeholder="Rechercher un livre à supprimer...">
+                    </div>
+                </div>
+                
+                <div id="booksList">
+                    <!-- Liste des livres avec case à cocher -->
+                </div>
+                
+                <div>
+                    <button id="confirmDeleteBtn" disabled>🗑️ Supprimer les livres sélectionnés</button>
+                    <button id="selectAllBtn">✓ Tout sélectionner</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Vérification de la connexion
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'index.html';
+        }
+        
+        // Déconnexion
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('adminLoggedIn');
+            window.location.href = 'index.html';
+        });
+        
+        // Données des livres (simulées)
+        const books = [
+            {
+                id: 1,
+                title: "Le Petit Prince",
+                author: "Antoine de Saint-Exupéry",
+                cover: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                status: "disponible"
+            },
+            {
+                id: 2,
+                title: "1984",
+                author: "George Orwell",
+                cover: "https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                status: "emprunté"
+            },
+            {
+                id: 3,
+                title: "L'Étranger",
+                author: "Albert Camus",
+                cover: "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80",
+                status: "retard"
+            }
+        ];
+        
+        // Fonction pour afficher la liste des livres avec cases à cocher
+        function displayBooksForDeletion(booksToDisplay) {
+            const booksListDiv = document.getElementById('booksList');
+            booksListDiv.innerHTML = '';
+            
+            booksToDisplay.forEach(book => {
+                const bookDiv = document.createElement('div');
+                
+                bookDiv.innerHTML = `
+                    <div>
+                        <input type="checkbox" id="book-${book.id}" value="${book.id}">
+                        <label for="book-${book.id}">
+                            <img src="${book.cover}" alt="${book.title}" width="40">
+                            <strong>${book.title}</strong> - ${book.author}
+                            <span>(${book.status})</span>
+                        </label>
+                    </div>
+                `;
+                
+                booksListDiv.appendChild(bookDiv);
+            });
+            
+            // Ajouter des écouteurs d'événements aux cases à cocher
+            const checkboxes = booksListDiv.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateDeleteButton);
+            });
+        }
+        
+        // Initialiser l'affichage
+        displayBooksForDeletion(books);
+        
+        // Fonction de recherche
+        document.getElementById('searchDeleteInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredBooks = books.filter(book => 
+                book.title.toLowerCase().includes(searchTerm) || 
+                book.author.toLowerCase().includes(searchTerm)
+            );
+            displayBooksForDeletion(filteredBooks);
+        });
+        
+        // Fonction pour mettre à jour l'état du bouton de suppression
+        function updateDeleteButton() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const deleteBtn = document.getElementById('confirmDeleteBtn');
+            
+            if (checkboxes.length > 0) {
+                deleteBtn.disabled = false;
+                deleteBtn.textContent = `🗑️ Supprimer ${checkboxes.length} livre(s) sélectionné(s)`;
+            } else {
+                deleteBtn.disabled = true;
+                deleteBtn.textContent = '🗑️ Supprimer les livres sélectionnés';
+            }
+        }
+        
+        // Bouton "Tout sélectionner"
+        document.getElementById('selectAllBtn').addEventListener('click', function() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = !allChecked;
+            });
+            
+            updateDeleteButton();
+        });
+        
+        // Bouton de confirmation de suppression
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const selectedIds = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (selectedIds.length === 0) {
+                alert("Veuillez sélectionner au moins un livre à supprimer.");
+                return;
+            }
+            
+            if (confirm(`Êtes-vous sûr de vouloir supprimer ${selectedIds.length} livre(s) ? Cette action est irréversible.`)) {
+                // Dans une application réelle, on enverrait une requête au serveur
+                alert(`${selectedIds.length} livre(s) supprimé(s) avec succès (simulation).`);
+                
+                // Réinitialiser la sélection
+                const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+                allCheckboxes.forEach(cb => cb.checked = false);
+                updateDeleteButton();
+            }
+        });
+    </script>
+</body>
+</html>
